@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: darkred;
+            color: white;
+            text-align: center;
+            padding: 25px 0;
+            margin-bottom: 25px;
+        }
+        .header h1 { margin: 0; }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+        .filters form { display: flex; gap: 10px; align-items: center; }
+        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        select, button {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button {
+            background-color: darkred;
+            color: white;
+            border: none;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-3px); }
+        .card h3 { margin: 0 0 10px 0; }
+        .card a { text-decoration: none; color: #333; }
+        .card a:hover { color: darkred; }
+        .card p { margin: 5px 0; color: #555; }
+        .card .price { font-weight: bold; font-size: 1.1em; color: #333; }
+        .card .category { color: #777; font-size: 0.9em; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin-top: 8px;
+        }
+        .badge.available { background-color: #d4edda; color: #155724; }
+        .badge.unavailable { background-color: #f8d7da; color: #721c24; }
+        .no-items { text-align: center; color: #777; padding: 40px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ restaurant_name }}</h1>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <form method="get" action="">
+                <input type="text" name="search" placeholder="Search items..." value="{{ search|default:'' }}">
+                {% if selected_cat %}
+                    <input type="hidden" name="cat" value="{{ selected_cat }}">
+                {% endif %}
+                <button type="submit">Search</button>
+            </form>
+
+            <form method="get" action="">
+                <select name="cat" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if selected_cat == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if search %}
+                    <input type="hidden" name="search" value="{{ search }}">
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="cards">
+            {% for item in menue_items %}
+            <div class="card">
+                <h3><a href="{% url 'elem_details' item.id %}">{{ item.name }}</a></h3>
+                <p class="category">{{ item.cat }}</p>
+                <p class="price">{{ item.price }} EGP</p>
+                {% if item.available %}
+                    <span class="badge available">Available</span>
+                {% else %}
+                    <span class="badge unavailable">Unavailable</span>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="no-items">No items found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
